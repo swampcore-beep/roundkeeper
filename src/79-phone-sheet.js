@@ -699,7 +699,7 @@ function renderPSheet(){
           ask.b)}</b><small>from your sheet</small></button><div class="eyebrow2">Rolled real dice?</div>`:""}
         <div class="psec padsec">${padHtml("Your total",true)}<button class="btn primary e-send" type="button" data-act="pcallsend">Send result</button></div>
         <div class="e-status" id="pCallStatus"></div>
-        <div style="display:flex;justify-content:space-between;gap:8px"><button class="btn" type="button" data-act="pdice">Roll it here</button><button class="btn" type="button" data-act="pclose">Later</button></div>`;
+        <div class="pstick" style="display:flex;justify-content:space-between;gap:8px"><button class="btn" type="button" data-act="pdice">Roll it here</button><button class="btn" type="button" data-act="pclose">Later</button></div>`;
     }else if(pSheet==="hp"){
       const hp=hpGet();
       if(!hp.max||hpEditMax){

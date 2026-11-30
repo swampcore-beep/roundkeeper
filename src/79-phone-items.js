@@ -77,6 +77,9 @@ function itemFromRef(raw){
     /^cast (?:the )?/i,"").replace(/(?: spell)? from (?:it|the)$/i,"")));
   if(sp.length)it.sp=sp;
   return it}
+/* Equip is for things you wear or wield: not a potion, a scroll, a wand, ammunition, coins or rope */
+const ITEM_WORN=new Set(["Weapon","Armor","Shield","Ring","Wondrous item","Staff","Rod"]);
+const itemWorn=it=>!!(it.eq||it.wpn||it.acb||it.svb||ITEM_WORN.has(it.ty));
 const itemLine=it=>[[it.ty,it.r].filter(Boolean).join(", "),it.att?"attunement":""].filter(Boolean).join(" · ");
 function itemFx(it){const L=[];
   if(it.ch)L.push(`${it.ch.m} charge${it.ch.m===1?"":"s"}${it.ch.re?` · ${it.ch.amt?diceRead(it.ch.amt):"all"} back ${ITEM_RE[it.ch.re]}`:""}`);
@@ -217,8 +220,8 @@ function invSheetHtml(me){
       ${sh&&sh.ib&&(sh.ib.ac[it.id]!=null||sh.ib.sv[it.id]!=null)?`<p class="psub">On your sheet: ${[sh.ib.ac[it.id]!=null?shS(sh.ib.ac[it.id])+" AC":"",
         sh.ib.sv[it.id]!=null?shS(sh.ib.sv[it.id])+" to saving throws":""].filter(Boolean).join(" · ")}</p>`:it.att&&!it.at&&(it.acb||it.svb)?
         `<p class="psub">Its bonus counts once you attune to it.</p>`:""}
-      <div class="invtog"><button type="button" class="btn" data-act="inv" data-op="eq" data-id="${esc(it.id)}" aria-pressed="${!!it.eq}">${it.eq?"✓ Equipped":
-        "Equip"}</button>${it.att||it.at?`<button type="button" class="btn" data-act="inv" data-op="at" data-id="${esc(it.id)}" aria-pressed="${
+      <div class="invtog">${itemWorn(it)?`<button type="button" class="btn" data-act="inv" data-op="eq" data-id="${esc(it.id)}" aria-pressed="${!!it.eq}">${
+        it.eq?"✓ Equipped":"Equip"}</button>`:""}${it.att||it.at?`<button type="button" class="btn" data-act="inv" data-op="at" data-id="${esc(it.id)}" aria-pressed="${
           !!it.at}">${it.at?
         "✓ Attuned":"Attune"}</button>`:""}</div>
       <div class="hpbtns">${others.length?`<button class="btn" type="button" data-act="inv" data-op="give" data-id="${esc(it.id)}">Give to…</button>`:
@@ -266,12 +269,12 @@ function invSheetHtml(me){
         esc(x.id)}">Take</button></div>`).join(""):`<p class="invnote">Nothing left.</p>`}</section></div>
       <div class="hpbtns"><button class="btn" type="button" data-act="inv" data-op="back">Back to Items</button></div>`}
   if(pSheet==="invgot"){const L=invGot.map(x=>invItem(x.id)||x);
-    return `<div class="invgot"><div class="eyebrow2">${L.some(x=>x.rv&&x.rv>=(x.got||0))?"Now you know":"You got"}</div>
+    return `<h2>${L.some(x=>x.rv&&x.rv>=(x.got||0))?"Now you know":"You got"}</h2><div class="invgot">
       ${L.map(x=>`<div class="invgotc"><b>${esc(x.n)}${x.q>1?` ×${x.q}`:""}</b><small>${esc(x.unk?"Not yet known":itemLine(x))}${x.from&&x.from!=="loot"?
         ` · from ${esc(x.from)}`:""}</small>${!x.unk&&itemFx(x).length?`<span class="invfx">${itemFx(x).map(f=>`<span>${esc(f)}</span>`).join("")}</span>`:
         x.unk&&x.d?`<span class="invd">${esc(x.d)}</span>`:""}</div>`).join("")}
-      <button class="btn primary invbtn" type="button" data-act="inv" data-op="gotok">Nice!</button>
-      <button class="btn invbtn" type="button" data-act="inv" data-op="items">Open my items</button></div>`}
+      <div class="pstick invgotf"><button class="btn primary invbtn" type="button" data-act="inv" data-op="gotok">Nice!</button>
+      <button class="btn invbtn" type="button" data-act="inv" data-op="items">Open my items</button></div></div>`}
   if(pSheet==="invadd"){
     if(invOwn)return `<h2>Write your own</h2><form id="invOwnForm" class="psec" autocomplete="off">
         <label class="fl">Name<input class="field big" id="invOwnN" type="text" data-kb="text" inputmode="none" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="50 feet of rope" value="${

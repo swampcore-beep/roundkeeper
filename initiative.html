@@ -2521,6 +2521,7 @@ html[data-mfont=A] .mo-q,html[data-mfont=F] .mo-q{font-size:clamp(22px,3.6vw,56p
 .tvsp.B.wp .big,.tvsp.B.wp .big.long{font-size:clamp(34px,5vw,100px)}.tvsp.B.wp .big.xl{font-size:clamp(30px,3.8vw,76px)}
 .tvsp.B.wp .card{padding:.7vw 1vw;gap:.35vw}.tvsp.B.wp .card .cn{white-space:nowrap;font-size:clamp(17px,1.8vw,36px)}
 #tvStrips.top{bottom:auto;top:4vh}
+#tvStrips.callrow{display:flex;width:max-content;max-width:96vw}#tvStrips.callrow>.tvstrip{flex:none}
 /* ---------- DM screen, v1.1 layout: grouped header, quieter rows, grouped bottom bar ---------- */
 /* header: the fight on the left (Round · ← · Next turn · ⋯), then Rules, the table's screens, undo/redo and settings */
 html:root .brand{margin-right:10px}
@@ -3451,6 +3452,10 @@ body:not(.shared) #player:not([hidden]) ~ .toast{top:calc(env(safe-area-inset-to
 .shv.inv .invloot{border-style:solid;border-color:#c9a14a;background:color-mix(in srgb,#c9a14a 14%,transparent)}
 .shv.inv .invloot small{font-weight:500;color:var(--muted)}
 .invgot{display:flex;flex-direction:column;gap:10px}
+.invgotf{display:grid;gap:10px}
+/* a sheet's last buttons stay in view at the bottom while what's above them scrolls */
+.psheet .sbody .pstick{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:1;background:var(--panel);
+  margin-bottom:calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 0 calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 14px -6px var(--panel)}
 .invgotc{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;background:#fbf4e6;border:2px solid #e0a35a;color:#2a1c12}
 .invgotc b{font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.1;color:#8b2a1a}
 .invgotc small{color:#5a4030}.invgotc .invd{font-size:.95rem}
@@ -6533,6 +6538,8 @@ function tvStrip(id,text){
   if(!tvCover()||!text||$("#tvLayer.m-pause"))return;const c=byId(id);if(!c||!shownToPlayers(c))return;
   let box=$("#tvStrips");if(!box){box=document.createElement("div");box.id="tvStrips";document.body.appendChild(box)}
   box.classList.toggle("top",!!$("#tvLayer .tvds"));
+  {const sum=$("#tvLayer.m-call .t2sum");box.classList.toggle("callrow",!!sum);   // a roll call: in a row above "Waiting for…", not over it
+   box.style.bottom=sum?Math.round(innerHeight-sum.getBoundingClientRect().top+8)+"px":""}
   const el=document.createElement("div");el.className="tvstrip";el.innerHTML=`<b>${esc(c.name)}</b><span>${esc(text)}</span>`;box.appendChild(el);
   while(box.children.length>3)box.firstChild.remove();
   setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),500)},2800);
@@ -10724,6 +10731,9 @@ function itemFromRef(raw){
     /^cast (?:the )?/i,"").replace(/(?: spell)? from (?:it|the)$/i,"")));
   if(sp.length)it.sp=sp;
   return it}
+/* Equip is for things you wear or wield: not a potion, a scroll, a wand, ammunition, coins or rope */
+const ITEM_WORN=new Set(["Weapon","Armor","Shield","Ring","Wondrous item","Staff","Rod"]);
+const itemWorn=it=>!!(it.eq||it.wpn||it.acb||it.svb||ITEM_WORN.has(it.ty));
 const itemLine=it=>[[it.ty,it.r].filter(Boolean).join(", "),it.att?"attunement":""].filter(Boolean).join(" · ");
 function itemFx(it){const L=[];
   if(it.ch)L.push(`${it.ch.m} charge${it.ch.m===1?"":"s"}${it.ch.re?` · ${it.ch.amt?diceRead(it.ch.amt):"all"} back ${ITEM_RE[it.ch.re]}`:""}`);
@@ -10864,8 +10874,8 @@ function invSheetHtml(me){
       ${sh&&sh.ib&&(sh.ib.ac[it.id]!=null||sh.ib.sv[it.id]!=null)?`<p class="psub">On your sheet: ${[sh.ib.ac[it.id]!=null?shS(sh.ib.ac[it.id])+" AC":"",
         sh.ib.sv[it.id]!=null?shS(sh.ib.sv[it.id])+" to saving throws":""].filter(Boolean).join(" · ")}</p>`:it.att&&!it.at&&(it.acb||it.svb)?
         `<p class="psub">Its bonus counts once you attune to it.</p>`:""}
-      <div class="invtog"><button type="button" class="btn" data-act="inv" data-op="eq" data-id="${esc(it.id)}" aria-pressed="${!!it.eq}">${it.eq?"✓ Equipped":
-        "Equip"}</button>${it.att||it.at?`<button type="button" class="btn" data-act="inv" data-op="at" data-id="${esc(it.id)}" aria-pressed="${
+      <div class="invtog">${itemWorn(it)?`<button type="button" class="btn" data-act="inv" data-op="eq" data-id="${esc(it.id)}" aria-pressed="${!!it.eq}">${
+        it.eq?"✓ Equipped":"Equip"}</button>`:""}${it.att||it.at?`<button type="button" class="btn" data-act="inv" data-op="at" data-id="${esc(it.id)}" aria-pressed="${
           !!it.at}">${it.at?
         "✓ Attuned":"Attune"}</button>`:""}</div>
       <div class="hpbtns">${others.length?`<button class="btn" type="button" data-act="inv" data-op="give" data-id="${esc(it.id)}">Give to…</button>`:
@@ -10913,12 +10923,12 @@ function invSheetHtml(me){
         esc(x.id)}">Take</button></div>`).join(""):`<p class="invnote">Nothing left.</p>`}</section></div>
       <div class="hpbtns"><button class="btn" type="button" data-act="inv" data-op="back">Back to Items</button></div>`}
   if(pSheet==="invgot"){const L=invGot.map(x=>invItem(x.id)||x);
-    return `<div class="invgot"><div class="eyebrow2">${L.some(x=>x.rv&&x.rv>=(x.got||0))?"Now you know":"You got"}</div>
+    return `<h2>${L.some(x=>x.rv&&x.rv>=(x.got||0))?"Now you know":"You got"}</h2><div class="invgot">
       ${L.map(x=>`<div class="invgotc"><b>${esc(x.n)}${x.q>1?` ×${x.q}`:""}</b><small>${esc(x.unk?"Not yet known":itemLine(x))}${x.from&&x.from!=="loot"?
         ` · from ${esc(x.from)}`:""}</small>${!x.unk&&itemFx(x).length?`<span class="invfx">${itemFx(x).map(f=>`<span>${esc(f)}</span>`).join("")}</span>`:
         x.unk&&x.d?`<span class="invd">${esc(x.d)}</span>`:""}</div>`).join("")}
-      <button class="btn primary invbtn" type="button" data-act="inv" data-op="gotok">Nice!</button>
-      <button class="btn invbtn" type="button" data-act="inv" data-op="items">Open my items</button></div>`}
+      <div class="pstick invgotf"><button class="btn primary invbtn" type="button" data-act="inv" data-op="gotok">Nice!</button>
+      <button class="btn invbtn" type="button" data-act="inv" data-op="items">Open my items</button></div></div>`}
   if(pSheet==="invadd"){
     if(invOwn)return `<h2>Write your own</h2><form id="invOwnForm" class="psec" autocomplete="off">
         <label class="fl">Name<input class="field big" id="invOwnN" type="text" data-kb="text" inputmode="none" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="50 feet of rope" value="${
@@ -11766,7 +11776,7 @@ function renderPSheet(){
           ask.b)}</b><small>from your sheet</small></button><div class="eyebrow2">Rolled real dice?</div>`:""}
         <div class="psec padsec">${padHtml("Your total",true)}<button class="btn primary e-send" type="button" data-act="pcallsend">Send result</button></div>
         <div class="e-status" id="pCallStatus"></div>
-        <div style="display:flex;justify-content:space-between;gap:8px"><button class="btn" type="button" data-act="pdice">Roll it here</button><button class="btn" type="button" data-act="pclose">Later</button></div>`;
+        <div class="pstick" style="display:flex;justify-content:space-between;gap:8px"><button class="btn" type="button" data-act="pdice">Roll it here</button><button class="btn" type="button" data-act="pclose">Later</button></div>`;
     }else if(pSheet==="hp"){
       const hp=hpGet();
       if(!hp.max||hpEditMax){
