@@ -323,7 +323,7 @@ function partySheet(){
   if(partyTab==="inv"){
     $(
       "#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet partysheet pinv" role="dialog" aria-modal="true" aria-label="Party"><div class="ihead"><h2>Party</h2>${
-      tabs}<span class="sp"></span><button class="btn primary" type="button" data-act="dinv" data-op="givenew">Give an item…</button></div>
+      tabs}<span class="sp"></span><button class="btn primary" type="button" data-act="dinv" data-op="givenew">Give an item…</button><button class="icon-btn" type="button" data-act="close" aria-label="Close">${I.x}</button></div>
       <p class="psub">Coins and items each player carries. They change them on their phones; only you see everyone's.</p>
       ${invPartyHtml()}<div style="display:flex;justify-content:flex-end"><button class="btn" type="button" data-act="close">Close</button></div></div></div>`;
     const n=$("#dShareN"),k=$("#dShareK"),pv=()=>{dShare.n=n.value;dShare.k=k.value;const N=sorted().filter(c=>c.kind==="pc").length,v=parseInt(dShare.n,10)||0,
@@ -334,14 +334,14 @@ function partySheet(){
     return}
   const cell=(c,k)=>{const v=c.pst&&c.pst[k];return v?`<td class="${dc&&k!=="ac"&&k!=="dc"?(v>=dc?"ok":"no"):""}">${v}</td>`:`<td class="psub">–</td>`};
   $(
-    "#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet partysheet" role="dialog" aria-modal="true" aria-label="Party"><div class="ihead"><h2>Party numbers</h2>${
-    tabs}</div>
+    "#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet partysheet" role="dialog" aria-modal="true" aria-label="Party"><div class="ihead"><h2>Party</h2>${
+    tabs}<span class="sp"></span><button class="icon-btn" type="button" data-act="close" aria-label="Close">${I.x}</button></div>
     <p class="psub">Each player sends these from their phone (Resources → Set up from my class → Your numbers for the DM). Only you see this page.</p>
     <label class="rangerow">Passive check DC <input class="field" id="partyDC" type="number" min="0" max="40" value="${dc||
       ""}" style="width:5em" aria-label="Passive check DC"> <small class="psub">type a DC: who notices turns green</small></label>
     <table class="partyt"><thead><tr><th>Character</th><th>AC</th><th>Perception</th><th>Insight</th><th>Investigation</th><th>Spell DC</th><th></th></tr></thead>
     <tbody>${pcs.map(c=>`<tr><td><b>${esc(c.name)}</b></td>${cell(c,"ac")}${cell(c,"pp")}${cell(c,"pi")}${cell(c,"pv")}${cell(c,"dc")}<td class="psub">${c.pst?
-      agoTxt(c.pst.at/1000):"not sent"}</td></tr>`).join("")}</tbody></table>
+      c.pst.at>1e12?agoTxt(c.pst.at/1000):"from the sheet":"not sent"}</td></tr>`).join("")}</tbody></table>
     <div style="display:flex;justify-content:flex-end"><button class="btn" type="button" data-act="close">Close</button></div></div></div>`;
   const i=$("#partyDC");if(i)i.addEventListener("input",()=>{partyDC=i.value;const pos=i.selectionStart;partySheet();const j=$("#partyDC");if(j){j.focus();
     try{j.setSelectionRange(pos,pos)}catch(e){}}})}

@@ -20,7 +20,8 @@ function qrSvg(text,cls){
 /* ---- DM devices: run the server on one computer, be the DM from another (paired once) ---- */
 let dmDev=null,dmPair=null;
 async function dmDevLoad(){try{const r=await fetch("/dm-devices",{cache:"no-store"});dmDev=r.ok?await r.json():null}catch(e){dmDev=null}}
-const agoTxt=t=>{if(!t)return "never";const s=Date.now()/1000-t;return s<90?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":
+const agoTxt=t=>{if(!t)return "never";if(t<1e9)return "some time ago";   // not a time (an old version number)
+  const s=Date.now()/1000-t;return s<90?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":
   Math.round(s/86400)+" days ago"};
 function dmDevSheet(){
   const d=dmDev,host=d&&d.host,L=d?d.list:[];

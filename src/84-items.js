@@ -61,13 +61,18 @@ function invApply(a,c,note){
         note(`${c.name} takes ${x.n} from the loot`);
       return}
   }}
+/* everyone who carries things: the characters in the fight, then saved players who aren't in it, so loot can reach them between fights */
+function invPcs(){const f=sorted().filter(c=>c.kind==="pc"),have=new Set(f.map(c=>invK(c.name)));
+  return f.concat((state.party||[]).filter(p=>p&&p.name&&!have.has(invK(p.name))).map(p=>({id:"party:"+invK(p.name),name:p.name,cls:p.cls||"",
+    kind:"pc",out:true})))}
+const invPc=id=>{const c=byId(id);return c?(c.kind==="pc"?c:null):invPcs().find(x=>x.id===id)||null};
 /* the DM gives an item: to players (each gets one, with a note on the phone), or to the party's loot */
 function dmGive(targets,base,o){
   const names=[];let n=0;
   targets.forEach(tg=>{const x=itemNorm(Object.assign({},base,{q:o.q}));if(!x)return;delete x.unk;delete x.un;delete x.ud;x.id=uid();
     if(o.unk){x.unk=true;x.un=String(o.un||"").trim().slice(0,60)||"Unknown item";const ud=String(o.ud||"").trim().slice(0,400);if(ud)x.ud=ud}
     if(tg==="loot"){lootGet().it.push(x);names.push("the party's loot");n++;return}
-    const c=byId(tg);if(!c||c.kind!=="pc")return;x.from="the DM";x.got=Date.now();const e=invGet(c.name);e.it.push(x);invBump(e);names.push(c.name);n++});
+    const c=invPc(tg);if(!c)return;x.from="the DM";x.got=Date.now();const e=invGet(c.name);e.it.push(x);invBump(e);names.push(c.name);n++});
   if(!n)return false;
   const pcs=names.filter(x=>x!=="the party's loot"),shown=o.unk?String(o.un||"").trim()||"Unknown item":String(base.n);
   if(o.tv&&pcs.length)state.itemFx={id:uid(),at:Date.now(),who:pcs.join(", "),n:shown};
@@ -77,7 +82,7 @@ function dmGive(targets,base,o){
 /* ---------- Party → Gold and items ---------- */
 let partyTab="num",dShare={n:"",k:"gp"},dCoinEd=null,dItemMenu=null;
 function invPartyHtml(){
-  const pcs=sorted().filter(c=>c.kind==="pc"),L=lootGet(),N=pcs.length,n=parseInt(dShare.n,10)||0,each=N?Math.floor(n/N):0,rest=N?n-each*N:0;
+  const pcs=invPcs(),L=lootGet(),N=pcs.length,n=parseInt(dShare.n,10)||0,each=N?Math.floor(n/N):0,rest=N?n-each*N:0;
   const chip=(owner,x)=>`<button type="button" class="ichip${x.unk?" unk":x.r||x.ch||x.att?" mag":
     ""}" data-act="dinv" data-op="menu" data-n="${esc(owner)}" data-id="${
     esc(x.id)}" aria-expanded="${!!(dItemMenu&&dItemMenu.id===x.id)}" title="${esc(x.unk?`Shown to the player as “${x.un||"Unknown item"}”`:
@@ -105,12 +110,13 @@ function invPartyHtml(){
     dShare.k===k?" selected":""}>${l} (${k})</option>`).join("")}</select><span id="dSharePrev" class="psub">${N?`between all ${N}${n?
       `: <b>${each} ${dShare.k} each</b>${
     rest?`, ${rest} ${dShare.k} go to the party's loot`:""}`:""}`:
-      "Add the characters to the fight first"}</span><span class="sp"></span><button type="button" class="btn" data-act="dinv" data-op="share"${
+      "Add the players first (Prep → Players)"}</span><span class="sp"></span><button type="button" class="btn" data-act="dinv" data-op="share"${
     N?"":" disabled"}>Share</button></div>
     ${N?`<table class="partyt invt"><thead><tr><th>Character</th><th>Coins</th><th>Attuned</th><th>Items</th><th></th></tr></thead><tbody>${pcs.map(c=>{
       const e=invPeek(c.name),
       its=e&&Array.isArray(e.it)?e.it:[];
-      return `<tr><td><b>${esc(c.name)}</b>${LABEL[c.cls]?`<small class="psub"> ${LABEL[c.cls]}</small>`:""}</td><td class="icoins">${esc(coinTxt(e&&
+      return `<tr><td><b>${esc(c.name)}</b>${LABEL[c.cls]?`<small class="psub"> ${LABEL[c.cls]}</small>`:""}${c.out?
+        `<small class="psub"> · not in this fight</small>`:""}</td><td class="icoins">${esc(coinTxt(e&&
         e.c))}</td><td>${
         its.filter(x=>x.at).length} / 3</td><td><div class="ichips">${its.map(x=>chip(c.name,x)).join("")||
           `<span class="psub">nothing yet</span>`}</div>${menu(c.name,
@@ -124,7 +130,7 @@ function invPartyHtml(){
         x)).join("")||`<span class="psub">empty</span>`}</div>${menu("__loot",
           L.it)}</td><td class="iact"><button type="button" class="btn sm" data-act="dinv" data-op="givenew" data-to="loot">Add…</button></td></tr>
       </tbody></table>`:""}`}
-function invShare(src){const pcs=sorted().filter(c=>c.kind==="pc");if(!pcs.length)return;const L=lootGet(),got={};
+function invShare(src){const pcs=invPcs();if(!pcs.length)return;const L=lootGet(),got={};
   if(src==="loot"){COINS.forEach(([k])=>{const n=L.c[k],each=Math.floor(n/pcs.length);if(!each)return;got[k]=each;L.c[k]=n-each*pcs.length})}
   else{const n=Math.max(0,Math.min(999999,parseInt(dShare.n,10)||0)),k=COIN_CP[dShare.k]?dShare.k:"gp";if(!n){toast("Type how many first");return}
     const each=Math.floor(n/pcs.length);if(!each){toast(`Not enough for one ${k} each: nothing was shared`);return}L.c[k]+=n-each*pcs.length;got[k]=each}
@@ -152,7 +158,7 @@ function dinvAct(t){
       dItemMenu=null;commit();partySheet();break}
     case "toloot":{const x=find();if(!x)break;const e=invGet(nm);e.it=e.it.filter(y=>y!==x);delete x.eq;delete x.at;delete x.got;delete x.rv;x.from="";
       lootGet().it.push(x);invBump(e);dItemMenu=null;commit();partySheet();break}
-    case "lootto":{const L=lootGet(),x=L.it.find(y=>y.id===t.dataset.id),c=byId(t.dataset.to);if(!x||!c)break;L.it=L.it.filter(y=>y!==x);x.from="the DM";
+    case "lootto":{const L=lootGet(),x=L.it.find(y=>y.id===t.dataset.id),c=invPc(t.dataset.to);if(!x||!c)break;L.it=L.it.filter(y=>y!==x);x.from="the DM";
       x.got=Date.now();const e=invGet(c.name);e.it.push(x);invBump(e);dItemMenu=null;commit();toast(`${x.n} → ${c.name}`);partySheet();break}
     case "givenew": itemSheet({to:t.dataset.to,back:"party"});break;
     default: itemAct(t);
@@ -193,18 +199,18 @@ function itemListPaint(){const el=$("#dItemList");if(!el||!dI)return;if(!itemRow
       ""}" data-act="dinv" data-op="sel" data-i="${i}"><b>${esc(r[0])}</b><small>${esc(
       itemRowLine(r)||"Item")}${r[6]!=="off"?" · homebrew":""}</small></button>`).join("")
     +(!itemRows?`<p class="psub">Loading the items…</p>`:!lib.length&&!rows.length?`<p class="psub">Nothing with that name. Make your own instead.</p>`:"")}
-function itemTargetsHtml(){const pcs=sorted().filter(c=>c.kind==="pc"&&!c.hidden);
+function itemTargetsHtml(){const pcs=invPcs().filter(c=>!c.hidden);
   return `<div class="irow"><span class="ilbl">Give to</span>${pcs.map(c=>
     `<button type="button" class="btn sm itog" data-act="dinv" data-op="to" data-to="${esc(
     c.id)}" aria-pressed="${dI.to.has(c.id)}">${esc(c.name)}</button>`).join(
       "")}<button type="button" class="btn sm itog" data-act="dinv" data-op="to" data-to="loot" aria-pressed="${
-    dI.to.has("loot")}">The party's loot</button>${pcs.length?"":`<span class="psub">No characters in the fight yet</span>`}</div>
+    dI.to.has("loot")}">The party's loot</button>${pcs.length?"":`<span class="psub">No players yet: add them in Prep → Players</span>`}</div>
     <div class="irow"><span class="ilbl">How many</span><button type="button" class="btn sm" data-act="dinv" data-op="qty" data-d="-1" aria-label="One less"${dI.qty<=1?
       " disabled":""}>−</button><b>${
         dI.qty}</b><button type="button" class="btn sm" data-act="dinv" data-op="qty" data-d="1" aria-label="One more">+</button></div>
     <label class="chk"><input type="checkbox" id="dItemTv"${dI.tv?" checked":""}> Show it on the tablet and the TV: “${esc([...dI.to].filter(x=>x!==
       "loot").map(id=>
-      (byId(id)||{}).name).filter(Boolean).join(", ")||"Someone")} finds ${esc(dI.unk?dI.un.trim()||"Unknown item":(dI.tab==="make"?dI.make.n:dI.it&&dI.it.n)||
+      (invPc(id)||{}).name).filter(Boolean).join(", ")||"Someone")} finds ${esc(dI.unk?dI.un.trim()||"Unknown item":(dI.tab==="make"?dI.make.n:dI.it&&dI.it.n)||
         "…")}”</label>
     <label class="chk"><input type="checkbox" id="dItemUnk"${dI.unk?" checked":
       ""}> Unidentified: the player sees only this until you reveal it (Party → Gold and items)</label>
@@ -269,7 +275,7 @@ function itemSheetPaint(){if(!dI)return;const m=dI.make;
   $("#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet itemsheet" role="dialog" aria-modal="true" aria-label="Give an item">
     <div class="ihead"><h2>Give an item</h2><div class="seg2" role="group" aria-label="Where the item comes from"><button type="button" data-act="dinv" data-op="tab2" data-v="list" aria-pressed="${
       dI.tab==="list"}">From the list</button><button type="button" data-act="dinv" data-op="tab2" data-v="make" aria-pressed="${dI.tab===
-        "make"}">Make your own…</button></div></div>
+        "make"}">Make your own…</button></div><span class="sp"></span><button class="icon-btn" type="button" data-act="close" aria-label="Close">${I.x}</button></div>
     <div class="ibody"><div class="ileft">${left}</div><div class="iright" id="dItemRight">${itemRightHtml()}</div></div>
     <div class="ifoot">${dI.back==="party"?`<button class="btn" type="button" data-act="dinv" data-op="backparty">Back to Party</button>`:
       `<button class="btn" type="button" data-act="close">Cancel</button>`}<span class="sp"></span>${foot}</div></div></div>`;

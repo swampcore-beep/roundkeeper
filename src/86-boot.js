@@ -59,10 +59,10 @@ if(MODE==="player"){
     if(armed){clearTimeout(armed);armed=null;b.classList.remove("armed");b.textContent="Clear all";state.list=[];state.ended=null;state.lair=false;
       state.effects=[];state.call=null;state.timer=null;state.turn=null;footMenu(false);commit();return}
     b.classList.add("armed");b.textContent="Sure? Click again";armed=setTimeout(()=>{armed=null;b.classList.remove("armed");b.textContent="Clear all"},3500)});
-  if(!served){$("#fileNote").hidden=false;setSync("off","Not started through the server");$("#preview").hidden=true;snap=JSON.stringify(state)}
+  if(!served){$("#fileNote").hidden=false;setSync("off","Not started through the server");$("#preview").hidden=true;snap=JSON.stringify(state);snapOwn=ownOf(state)}
   else{
     (async()=>{try{const r=await fetch("/state",{cache:"no-store"});const d=await r.json();if(d&&Array.isArray(d.list)){state=norm(d);
-      render()}}catch(e){setSync("err","Server not responding")}lastListLen=state.list.length;snap=JSON.stringify(state)})();
+      render()}}catch(e){setSync("err","Server not responding")}lastListLen=state.list.length;snap=JSON.stringify(state);snapOwn=ownOf(state)})();
     if(ls.get("updAuto",false))setTimeout(()=>updCheck(false).then(u=>{  // Settings → Updates → "check when Roundkeeper starts"
       if(u&&u.newer)toast(`Roundkeeper ${u.latest} is out: Settings and files → Updates`)}),4000);
     const info=async()=>{
@@ -80,12 +80,12 @@ if(MODE==="player"){
     info();setInterval(info,2000);
     // changes players send from their phones (initiative, conditions, death saves)
     const acts=async()=>{
-      try{const r=await fetch("/player-actions",{cache:"no-store"});const list=await r.json();const notes=[];let quiet=false;
+      try{const r=await fetch("/player-actions",{cache:"no-store"});const list=await r.json();const notes=[],invNotes=[];let quiet=false;
         (Array.isArray(list)?list:[]).forEach(a=>{const c=byId(a.id);if(!c)return;
           if(a.action==="chp"){if(c.owner&&c.hpMax!=null){hpDo(c,a.kind,a.n,"from the phone");
             notes.push([`${c.name}: ${a.kind==="dmg"?"−":a.kind==="heal"?"+":"temp "}${a.n}`,null])}return}
           if(c.kind!=="pc")return;const cn=x=>x.n||x;const L=(text,inv)=>notes.push([text,inv?Object.assign({cid:c.id},inv):null]);
-          if(INV_ACTS.has(a.action)){invApply(a,c,t=>notes.push([t,null]));quiet=true;return}   // items and coins
+          if(INV_ACTS.has(a.action)){invApply(a,c,t=>invNotes.push(t));quiet=true;return}   // items and coins: the player's own, so not a step for your Undo
           if(a.nat)natAdd(c.id,a.nat);
           if(a.action==="init"){const prev=c.init;c.init=a.value;freshIds.add(c.id);L(`${c.name}: initiative ${a.value}`,{t:"init",prev})}
           else if(a.action==="cond"){const has=c.conds.some(x=>cn(x)===a.cond);
@@ -151,6 +151,7 @@ if(MODE==="player"){
             L(`${c.name}: − ✦ ${ef.name}`,{t:"effrm",ef:JSON.parse(JSON.stringify(ef))})}}
         });
         if(!notes.length&&quiet)finish();   // HP and stats from phones: saved and shown, nothing to undo
+        if(invNotes.length){invNotes.forEach(t=>logPush(t,null));if(!notes.length)renderLog()}
         if(notes.length){commit();notes.forEach(([t,v])=>logPush(t,v));renderLog();
           const pn=document.querySelector('.panel[data-k="log"]');if(pn){pn.classList.remove("ping");void pn.offsetWidth;pn.classList.add("ping")}}
       }catch(e){}

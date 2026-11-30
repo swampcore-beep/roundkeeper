@@ -169,6 +169,7 @@ document.addEventListener("click",e=>{
     case "complvl": compD.lvl=Math.max(1,Math.min(9,compD.lvl+Number(t.dataset.d)));compSheet();break;
     case "compadd": compAdd();break;
     case "party": partySheet();break;
+    case "pcinv": partyTab="inv";partySheet();break;   // from a player's ⋯ menu
     case "dinv": dinvAct(t);break;
     case "revpvagain": revealPreview.play&&revealPreview.play();break;
     case "revpvgo":{const c2=byId(t.dataset.id);closeSheet();if(c2){c2.hidden=false;commit();toast(`${c2.name} revealed`)}break}

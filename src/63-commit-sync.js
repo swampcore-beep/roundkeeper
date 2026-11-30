@@ -99,7 +99,27 @@ function recapSheet(){
     <textarea class="field recapbox" id="recapText" rows="14" readonly>${esc(recapText())}</textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" data-act="recapdl">Save as .txt</button><button class="btn" type="button" data-act="recapdoc" title="A page to keep, print or send to the players">Save as a document</button><button class="btn primary" type="button" data-act="recapcopy">Copy</button><button class="btn" type="button" data-act="close">Close</button></div></div></div>`;
 }
-function commit(){if(snap!==null){undoStack.push(snap);if(undoStack.length>60)undoStack.shift();redoStack=[]}finish()}
+function commit(){if(snap!==null){undoStack.push({s:snap,t:ownTouched()});if(undoStack.length>60)undoStack.shift();redoStack=[]}finish()}
+/* Undo is for the DM's own steps. What players keep on their phones (items and coins, the party's loot, the HP they share, their numbers and
+   their sheets) stays as it is now, unless the step being undone changed it: a potion a player drank after your last click stays drunk.
+   An entry is {s: the state as JSON, t: the player-owned keys that step changed}; a plain string (an import) brings back everything. */
+let snapOwn={};
+function ownOf(s){const o={},J=JSON.stringify,I=s.inv&&typeof s.inv==="object"?s.inv:{},S=s.sheets&&typeof s.sheets==="object"?s.sheets:{};
+  for(const k in I)o["inv:"+k]=J(I[k]);for(const k in S)o["sh:"+k]=J(S[k]);o.loot=J(s.loot||null);
+  (s.list||[]).forEach(c=>{if(c.kind==="pc")o["c:"+c.id]=J([c.php||null,c.pst||null,!!c.psimple])});return o}
+function ownTouched(){const a=snapOwn,b=ownOf(state);return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k])}
+function ownKeep(from,to,touched){   // into the state we go back to: what players own, from the state we leave, except what that step changed
+  const t=new Set(touched),fi=from.inv&&typeof from.inv==="object"?from.inv:{},fs=from.sheets&&typeof from.sheets==="object"?from.sheets:{};
+  if(!to.inv||typeof to.inv!=="object")to.inv={};if(!to.sheets||typeof to.sheets!=="object")to.sheets={};
+  new Set([...Object.keys(fi),...Object.keys(to.inv)]).forEach(k=>{const e=to.inv[k];
+    if(t.has("inv:"+k)){if(e&&typeof e==="object")e.v=Math.max(Date.now(),(Number(fi[k]&&fi[k].v)||0)+1);return}   // newer, so the phone fetches it
+    if(k in fi)to.inv[k]=fi[k];else delete to.inv[k]});
+  new Set([...Object.keys(fs),...Object.keys(to.sheets)]).forEach(k=>{if(t.has("sh:"+k))return;if(k in fs)to.sheets[k]=fs[k];else delete to.sheets[k]});
+  if(!t.has("loot")){if(from.loot)to.loot=from.loot;else delete to.loot}
+  const fc=new Map((from.list||[]).map(c=>[c.id,c]));
+  (to.list||[]).forEach(c=>{const f=fc.get(c.id);if(!f||c.kind!=="pc"||t.has("c:"+c.id))return;
+    ["php","pst","psimple"].forEach(p=>{if(f[p]!==undefined)c[p]=f[p];else delete c[p]})})}
+const unEntry=x=>typeof x==="string"?{s:x,t:null}:x;
 let lastListLen=null;
 function sheetSync(){   // 79: a player's sheet is their statblock in the DM's drawer; phones learn which sheets changed
   const S=state.sheets||{};state.sheetv=Object.fromEntries(Object.entries(S).filter(([,v])=>v&&!v.only).map(([k,v])=>[k,v.v||0]));
@@ -130,11 +150,13 @@ function finish(){
   // effects disappear with their targets, with the caster, and when the caster loses Concentrating
   state.effects=(state.effects||[]).map(e=>Object.assign({},e,{targets:e.targets.filter(id=>byId(id))})).filter(e=>{const c=byId(e.by);
     return (e.by==="dm"||c)&&(e.targets.length||e.area)&&(!e.conc||(c&&(c.conds||[]).some(x=>(x.n||x)==="Concentrating")))});
-  snap=JSON.stringify(state);render();updUndo();
+  snap=JSON.stringify(state);snapOwn=ownOf(state);render();updUndo();
   if(!served||MODE!=="dm")return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>{pushTimer=null;push()},80);
 }
-function doUndo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(state));state=norm(JSON.parse(undoStack.pop()));finish();toast("Undone")}
-function doRedo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(state));state=norm(JSON.parse(redoStack.pop()));finish();toast("Redone")}
+function doUndo(){if(!undoStack.length)return;const e=unEntry(undoStack.pop()),cur=state;redoStack.push({s:JSON.stringify(cur),t:e.t});
+  state=norm(JSON.parse(e.s));if(e.t)ownKeep(cur,state,e.t);finish();toast("Undone")}
+function doRedo(){if(!redoStack.length)return;const e=unEntry(redoStack.pop()),cur=state;undoStack.push({s:JSON.stringify(cur),t:e.t});
+  state=norm(JSON.parse(e.s));if(e.t)ownKeep(cur,state,e.t);finish();toast("Redone")}
 function updUndo(){const u=$("#undoBtn"),r=$("#redoBtn");if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length}
 async function push(){
   if(pushing){pushAgain=true;return}
