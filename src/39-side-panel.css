@@ -100,7 +100,9 @@ html:root[data-dmlook=tool] #dm>.bar #setBtn svg{fill:none}
 /* rows that must not spill out of the panel */
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm){display:flex;flex-wrap:nowrap;gap:8px;min-width:0;width:100%;align-items:center}
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm) .field{flex:1 1 0;min-width:0;width:auto}
-html:root[data-dmlook=tool] #side #partyForm #pCls{flex:0 0 96px}
+html:root[data-dmlook=tool] #side :is(#partyForm,#encForm){flex-wrap:wrap}
+html:root[data-dmlook=tool] #side :is(#partyForm #pName,#encForm #eName){flex:1 0 100%}   /* a whole line, so the placeholder isn't cut */
+html:root[data-dmlook=tool] #side #partyForm #pCls{flex:1 1 0}
 html:root[data-dmlook=tool] #side #partyForm .ac{flex:0 0 56px}
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm) .btn{flex:none}
 .setsheet .setopt{align-items:flex-start}.setsheet .setopt input[type=checkbox]{margin-top:2px}
