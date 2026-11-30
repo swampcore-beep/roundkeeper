@@ -44,6 +44,10 @@ html:root[data-dmlook=tool] .colhead span:first-child{text-align:center}
 html:root[data-dmlook=tool] .colhead span:nth-child(5){text-align:center}
 html:root[data-dmlook=tool] .colhead span:last-child{text-align:right}
 html:root[data-dmlook=tool] #roster.roster{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:0 2px 8px 0}
+html:root[data-dmlook=tool] #roster .row>.rmenu{overflow:auto;overscroll-behavior:contain}
+html:root[data-dmlook=tool] #roster .row>.rmenu.up{top:auto;bottom:calc(100% - 6px)}
+/* rows keep the height of what is in them and the order scrolls; auto rows would shrink to min-height and clip badges on short laptops */
+html:root[data-dmlook=tool] #roster.roster{grid-auto-rows:max-content}
 html:root[data-dmlook=tool] #roster:has(.empty){overflow:visible}
 html:root[data-dmlook=tool]:has(#mtBar) #roster.roster,html:root[data-dmlook=tool]:has(#concAsk) #roster.roster{padding-bottom:180px}
 html:root[data-dmlook=tool] #roster .row{grid-template-columns:var(--cols);gap:4px 10px;min-height:56px;padding:6px 12px 6px 8px;border-radius:8px}
@@ -185,7 +189,8 @@ html:root[data-dmlook=tool] .btn:disabled,html:root[data-dmlook=tool] .btn.prima
   html:root[data-dmlook=tool] #roster .who{grid-template-columns:32px minmax(0,1fr)}
   html:root[data-dmlook=tool] .ttile,html:root[data-dmlook=tool] .tnav{min-height:48px;height:48px}
   html:root[data-dmlook=tool] main.dmgrid{grid-template-columns:minmax(0,1fr) 340px}}
-@media (max-width:1500px){html:root[data-dmlook=tool]{--cols:44px minmax(200px,260px) minmax(0,1fr) 120px 88px 168px}
+/* Conditions keep at least 124 px, so with the statblock open on a 1280 px laptop they don't run under the HP */
+@media (max-width:1500px){html:root[data-dmlook=tool]{--cols:44px minmax(150px,260px) minmax(124px,1fr) 120px 88px 168px}
   html:root[data-dmlook=tool] #roster .hexw,html:root[data-dmlook=tool] #roster .row.k-lair .lair-init{width:44px}}
 
 /* the roll call: who hasn't answered says "waiting" with a clock, not "…"; Send never greys out, it says what's missing */

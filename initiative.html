@@ -3123,6 +3123,10 @@ html:root[data-dmlook=tool] .colhead span:first-child{text-align:center}
 html:root[data-dmlook=tool] .colhead span:nth-child(5){text-align:center}
 html:root[data-dmlook=tool] .colhead span:last-child{text-align:right}
 html:root[data-dmlook=tool] #roster.roster{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:0 2px 8px 0}
+html:root[data-dmlook=tool] #roster .row>.rmenu{overflow:auto;overscroll-behavior:contain}
+html:root[data-dmlook=tool] #roster .row>.rmenu.up{top:auto;bottom:calc(100% - 6px)}
+/* rows keep the height of what is in them and the order scrolls; auto rows would shrink to min-height and clip badges on short laptops */
+html:root[data-dmlook=tool] #roster.roster{grid-auto-rows:max-content}
 html:root[data-dmlook=tool] #roster:has(.empty){overflow:visible}
 html:root[data-dmlook=tool]:has(#mtBar) #roster.roster,html:root[data-dmlook=tool]:has(#concAsk) #roster.roster{padding-bottom:180px}
 html:root[data-dmlook=tool] #roster .row{grid-template-columns:var(--cols);gap:4px 10px;min-height:56px;padding:6px 12px 6px 8px;border-radius:8px}
@@ -3264,7 +3268,8 @@ html:root[data-dmlook=tool] .btn:disabled,html:root[data-dmlook=tool] .btn.prima
   html:root[data-dmlook=tool] #roster .who{grid-template-columns:32px minmax(0,1fr)}
   html:root[data-dmlook=tool] .ttile,html:root[data-dmlook=tool] .tnav{min-height:48px;height:48px}
   html:root[data-dmlook=tool] main.dmgrid{grid-template-columns:minmax(0,1fr) 340px}}
-@media (max-width:1500px){html:root[data-dmlook=tool]{--cols:44px minmax(200px,260px) minmax(0,1fr) 120px 88px 168px}
+/* Conditions keep at least 124 px, so with the statblock open on a 1280 px laptop they don't run under the HP */
+@media (max-width:1500px){html:root[data-dmlook=tool]{--cols:44px minmax(150px,260px) minmax(124px,1fr) 120px 88px 168px}
   html:root[data-dmlook=tool] #roster .hexw,html:root[data-dmlook=tool] #roster .row.k-lair .lair-init{width:44px}}
 
 /* the roll call: who hasn't answered says "waiting" with a clock, not "…"; Send never greys out, it says what's missing */
@@ -3464,7 +3469,8 @@ body:not(.shared) #player:not([hidden]) ~ .toast{top:calc(env(safe-area-inset-to
 /* the laptop */
 .ihead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ihead h2{margin:0}
 .sheet.itemsheet{width:min(1100px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:12px}
-.sheet.partysheet.pinv{width:min(1240px,96vw)}
+.sheet.partysheet{width:min(1240px,96vw)}   /* both tabs, so the window keeps its size */
+.partysheet .rangerow #partyDC{flex:0 0 5em}
 .itemsheet .ibody{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:18px;min-height:0;flex:1;overflow:hidden}
 .itemsheet .ileft,.itemsheet .iright{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding:2px}
 .itemsheet .ilist{display:flex;flex-direction:column;gap:2px;min-height:120px}
@@ -3766,7 +3772,9 @@ html:root[data-dmlook=tool] #dm>.bar #setBtn svg{fill:none}
 /* rows that must not spill out of the panel */
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm){display:flex;flex-wrap:nowrap;gap:8px;min-width:0;width:100%;align-items:center}
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm) .field{flex:1 1 0;min-width:0;width:auto}
-html:root[data-dmlook=tool] #side #partyForm #pCls{flex:0 0 96px}
+html:root[data-dmlook=tool] #side :is(#partyForm,#encForm){flex-wrap:wrap}
+html:root[data-dmlook=tool] #side :is(#partyForm #pName,#encForm #eName){flex:1 0 100%}   /* a whole line, so the placeholder isn't cut */
+html:root[data-dmlook=tool] #side #partyForm #pCls{flex:1 1 0}
 html:root[data-dmlook=tool] #side #partyForm .ac{flex:0 0 56px}
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm) .btn{flex:none}
 .setsheet .setopt{align-items:flex-start}.setsheet .setopt input[type=checkbox]{margin-top:2px}
@@ -3970,9 +3978,9 @@ html:root[data-dmlook=tool] .deffsheet .derow .field{width:auto;flex:none}
         <span class="fgrp"><button class="btn" type="button" data-act="mtstart" title="Damage several at once, like a Fireball (or Shift+click the rows)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>Hit several</button>
         <button class="btn" id="lairBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l2-1V5h2v2h3V5h2v2h3V5h2v3l2 1v12z"/><path d="M10 21v-4a2 2 0 014 0v4"/></svg>Lair action</button>
         <button class="btn" type="button" data-act="clearreact" title="Clear every Reaction used (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Clear reactions</button></span>
-        <span class="fgrp"><button class="btn" type="button" data-act="party" title="AC and passive scores from the players' phones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.8"/><path d="M15.5 14.2A5.5 5.5 0 0121.5 20"/></svg>Party</button>
+        <span class="fgrp"><button class="btn" type="button" data-act="party" title="The party: AC and passive scores, and the gold and items each player carries"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.8"/><path d="M15.5 14.2A5.5 5.5 0 0121.5 20"/></svg>Party</button>
         <button class="btn" id="recapBtn" type="button" data-act="recap" title="What happened in this fight, for your campaign notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Recap</button></span>
-        <span class="fgrp fend"><button class="btn pebox" id="peBtn" type="button" data-act="peToggle" aria-pressed="true" title="Whether players may change their own initiative, conditions and death saves from their phones">Players can edit</button>
+        <span class="fgrp fend"><button class="btn pebox" id="peBtn" type="button" data-act="peToggle" aria-pressed="true" title="Whether players may change their own initiative, conditions and death saves from their phones. Their HP, sheet, items and coins stay theirs either way">Players can edit</button>
         <button class="btn" id="endBtn" type="button">End combat</button>
         <span class="footmore"><button class="icon-btn lg" id="footMore" type="button" data-act="footmore" aria-haspopup="menu" aria-expanded="false" aria-label="More: new combat, clear all" title="More: New combat, Clear all"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
           <span class="rmenu footmenu" id="footMenu" role="menu" hidden><button type="button" id="newFight" role="menuitem">New combat <small>keeps the party</small></button><hr><button type="button" class="danger" id="wipe" role="menuitem">Clear all</button></span></span></span>
@@ -4001,7 +4009,7 @@ html:root[data-dmlook=tool] .deffsheet .derow .field{width:auto;flex:none}
         <label><input type="checkbox" id="fBoss"> Boss</label>
         <span>Several of the same get letters A, B, C.</span>
       </div>
-      <div class="quick"><label for="qAdd" class="vh">Quick add</label><input class="field" id="qAdd" placeholder="Quick add: Goblin 14 hp7, Orc x2 12" autocomplete="off"><button type="button" class="btn qhelp" data-act="qhelp" aria-expanded="false" aria-controls="qHint" title="How quick add works" aria-label="How quick add works">?</button><button type="button" class="btn" data-act="qadd">Add</button>
+      <div class="quick"><label for="qAdd" class="vh">Quick add</label><input class="field" id="qAdd" placeholder="Quick add: Orc 12 x2" title="Quick add: name, initiative, then optional x3, ac15, hp45. For example Goblin 14 hp7, or Orc x2 12" autocomplete="off"><button type="button" class="btn qhelp" data-act="qhelp" aria-expanded="false" aria-controls="qHint" title="How quick add works" aria-label="How quick add works">?</button><button type="button" class="btn" data-act="qadd">Add</button>
         <button type="button" class="btn sbbtn" data-act="sbopen" title="Search the SRD and your data files, or drop a statblock .md, or paste one (Ctrl+V)">Add monsters… <small style="font-weight:500;color:var(--muted)">search, library, .md file or paste</small></button>
         <span class="qhint" id="qHint">name, initiative, then optional <b>x3</b> (count), <b>ac15</b>, <b>hp45</b>, <b>h</b> (hidden), <b>boss</b>, <b>ally</b>. Player names just get their initiative.</span></div>
     </form>
@@ -6897,7 +6905,27 @@ function recapSheet(){
     <textarea class="field recapbox" id="recapText" rows="14" readonly>${esc(recapText())}</textarea>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" data-act="recapdl">Save as .txt</button><button class="btn" type="button" data-act="recapdoc" title="A page to keep, print or send to the players">Save as a document</button><button class="btn primary" type="button" data-act="recapcopy">Copy</button><button class="btn" type="button" data-act="close">Close</button></div></div></div>`;
 }
-function commit(){if(snap!==null){undoStack.push(snap);if(undoStack.length>60)undoStack.shift();redoStack=[]}finish()}
+function commit(){if(snap!==null){undoStack.push({s:snap,t:ownTouched()});if(undoStack.length>60)undoStack.shift();redoStack=[]}finish()}
+/* Undo is for the DM's own steps. What players keep on their phones (items and coins, the party's loot, the HP they share, their numbers and
+   their sheets) stays as it is now, unless the step being undone changed it: a potion a player drank after your last click stays drunk.
+   An entry is {s: the state as JSON, t: the player-owned keys that step changed}; a plain string (an import) brings back everything. */
+let snapOwn={};
+function ownOf(s){const o={},J=JSON.stringify,I=s.inv&&typeof s.inv==="object"?s.inv:{},S=s.sheets&&typeof s.sheets==="object"?s.sheets:{};
+  for(const k in I)o["inv:"+k]=J(I[k]);for(const k in S)o["sh:"+k]=J(S[k]);o.loot=J(s.loot||null);
+  (s.list||[]).forEach(c=>{if(c.kind==="pc")o["c:"+c.id]=J([c.php||null,c.pst||null,!!c.psimple])});return o}
+function ownTouched(){const a=snapOwn,b=ownOf(state);return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k])}
+function ownKeep(from,to,touched){   // into the state we go back to: what players own, from the state we leave, except what that step changed
+  const t=new Set(touched),fi=from.inv&&typeof from.inv==="object"?from.inv:{},fs=from.sheets&&typeof from.sheets==="object"?from.sheets:{};
+  if(!to.inv||typeof to.inv!=="object")to.inv={};if(!to.sheets||typeof to.sheets!=="object")to.sheets={};
+  new Set([...Object.keys(fi),...Object.keys(to.inv)]).forEach(k=>{const e=to.inv[k];
+    if(t.has("inv:"+k)){if(e&&typeof e==="object")e.v=Math.max(Date.now(),(Number(fi[k]&&fi[k].v)||0)+1);return}   // newer, so the phone fetches it
+    if(k in fi)to.inv[k]=fi[k];else delete to.inv[k]});
+  new Set([...Object.keys(fs),...Object.keys(to.sheets)]).forEach(k=>{if(t.has("sh:"+k))return;if(k in fs)to.sheets[k]=fs[k];else delete to.sheets[k]});
+  if(!t.has("loot")){if(from.loot)to.loot=from.loot;else delete to.loot}
+  const fc=new Map((from.list||[]).map(c=>[c.id,c]));
+  (to.list||[]).forEach(c=>{const f=fc.get(c.id);if(!f||c.kind!=="pc"||t.has("c:"+c.id))return;
+    ["php","pst","psimple"].forEach(p=>{if(f[p]!==undefined)c[p]=f[p];else delete c[p]})})}
+const unEntry=x=>typeof x==="string"?{s:x,t:null}:x;
 let lastListLen=null;
 function sheetSync(){   // 79: a player's sheet is their statblock in the DM's drawer; phones learn which sheets changed
   const S=state.sheets||{};state.sheetv=Object.fromEntries(Object.entries(S).filter(([,v])=>v&&!v.only).map(([k,v])=>[k,v.v||0]));
@@ -6928,11 +6956,13 @@ function finish(){
   // effects disappear with their targets, with the caster, and when the caster loses Concentrating
   state.effects=(state.effects||[]).map(e=>Object.assign({},e,{targets:e.targets.filter(id=>byId(id))})).filter(e=>{const c=byId(e.by);
     return (e.by==="dm"||c)&&(e.targets.length||e.area)&&(!e.conc||(c&&(c.conds||[]).some(x=>(x.n||x)==="Concentrating")))});
-  snap=JSON.stringify(state);render();updUndo();
+  snap=JSON.stringify(state);snapOwn=ownOf(state);render();updUndo();
   if(!served||MODE!=="dm")return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>{pushTimer=null;push()},80);
 }
-function doUndo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(state));state=norm(JSON.parse(undoStack.pop()));finish();toast("Undone")}
-function doRedo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(state));state=norm(JSON.parse(redoStack.pop()));finish();toast("Redone")}
+function doUndo(){if(!undoStack.length)return;const e=unEntry(undoStack.pop()),cur=state;redoStack.push({s:JSON.stringify(cur),t:e.t});
+  state=norm(JSON.parse(e.s));if(e.t)ownKeep(cur,state,e.t);finish();toast("Undone")}
+function doRedo(){if(!redoStack.length)return;const e=unEntry(redoStack.pop()),cur=state;undoStack.push({s:JSON.stringify(cur),t:e.t});
+  state=norm(JSON.parse(e.s));if(e.t)ownKeep(cur,state,e.t);finish();toast("Redone")}
 function updUndo(){const u=$("#undoBtn"),r=$("#redoBtn");if(u)u.disabled=!undoStack.length;if(r)r.disabled=!redoStack.length}
 async function push(){
   if(pushing){pushAgain=true;return}
@@ -6946,6 +6976,7 @@ async function push(){
 let toastT=null;
 let toastUndoFn=null;
 function toast(msg,ms){const t=$("#toast");if(!t)return;toastUndoFn=null;t.classList.remove("wact");t.textContent=msg;t.hidden=false;clearTimeout(toastT);
+  {const bar=MODE==="dm"&&$(".dmtools"),r=bar&&bar.getBoundingClientRect();t.style.top=r&&r.height?Math.round(r.bottom+6)+"px":""}   // under the DM's tool bar, not over it
   toastT=setTimeout(()=>t.hidden=true,ms||2600)}
 function toastUndo(msg,fn,ms){const t=$("#toast");if(!t)return;toast(msg,ms||7000);toastUndoFn=fn;t.classList.add("wact");
   t.insertAdjacentHTML("beforeend",`<button type="button" class="tundo" data-act="toastundo">Undo</button>`)}
@@ -7460,6 +7491,15 @@ function turnTiles(){
       ic("next")}</button><span class="turnmore"><button class="icon-btn" type="button" data-act="turnmenu" aria-haspopup="menu" aria-expanded="${
       turnMenuOn}" aria-label="Turn options" title="Turn options: stop tracking turns">${DOTS}</button>${turnMenuOn?
       `<span class="rmenu turnmenu" role="menu"><button type="button" data-act="tend" role="menuitem">Stop tracking turns</button></span>`:""}</span>`}
+/* the row's ⋯ menu stays inside the order: it opens upwards when there's more room above the row, and scrolls when it's taller than the room */
+function rmenuPlace(){
+  const m=document.querySelector("#roster .row>.rmenu"),R=$("#roster");if(!m||!R)return;
+  m.classList.remove("up");m.style.maxHeight="";m.parentElement.scrollIntoView({block:"nearest"});
+  const box=R.getBoundingClientRect(),row=m.parentElement.getBoundingClientRect(),lo=Math.min(box.bottom,innerHeight),hi=Math.max(box.top,0);
+  const below=lo-row.bottom,above=row.top-hi;
+  if(m.getBoundingClientRect().bottom>lo-4&&above>below)m.classList.add("up");
+  const room=Math.floor((m.classList.contains("up")?above:below)-6);if(m.offsetHeight>room)m.style.maxHeight=Math.max(160,room)+"px";
+}
 function renderDM(){
   const ae=document.activeElement;
   if(ae&&$("#roster").contains(ae)&&ae.tagName==="INPUT"){pendingRender=true;return}
@@ -7471,12 +7511,13 @@ function renderDM(){
        `<b style="background:${c}"></b>`).join("")}</i>`;
      ab.title=`Atmosphere on the tablet and TV, now ${now}`;ab.setAttribute("aria-label",`Atmosphere, now ${now}`)}}
   {const tb=$("#tvBtn");if(tb){const m=(TV_MODES.find(x=>x[0]===((state.tv||{}).mode||"auto"))||["",""])[1];
-    tb.innerHTML=`<i class="jd"></i>TV${state.tvSeen&&m?` <small>· ${esc(m)}</small>`:""}`}}
+    tb.innerHTML=`<i class="jd"></i>TV${state.tvSeen&&m?` <small>· ${esc(m)}</small>`:""}`;
+    tb.title=`What the TV shows${state.tvSeen?` (connected, now ${m})`:" (no TV connected: grey dot)"}`}}
   $("#lairBtn").setAttribute("aria-pressed",String(!!state.lair));
   {const tp=$("#tcardPill");if(tp){tp.hidden=!state.tcard;if(state.tcard)tp.innerHTML=`On the table: <b>${esc(state.tcard.name||"card")}</b> ${I.x}`;
     tp.title="Take the card off the tablet"}}
   $("#peBtn").setAttribute("aria-pressed",String(canEdit()));
-  requestAnimationFrame(()=>{if(hpPopId)hpPopSync();mtRender();concAskRender()});
+  requestAnimationFrame(()=>{if(hpPopId)hpPopSync();mtRender();concAskRender();rmenuPlace()});
   {const eb=$("#endBtn");eb.textContent=state.ended?"New combat":"End combat";eb.classList.toggle("primary",!!state.ended);
     eb.title=state.ended?"Start the next fight: keeps the party, everyone rolls initiative":"End this fight: the end screen and the Recap"}
   $("#endedNote").hidden=!state.ended;
@@ -7565,7 +7606,7 @@ function renderDM(){
         ${c.kind==="pc"&&(c.conds||[]).some(x=>(x.n||x)==="Concentrating")?
           `<button type="button" data-act="pcconc" data-id="${esc(c.id)}">Concentration save… <kbd>O</kbd></button>`:""}
         ${c.kind==="pc"?`<button type="button" data-act="dmsheet">${(state.sheets||{})[c.name.toLowerCase()]?"Character sheet…":
-          "Character sheet… (fill in or paste)"}</button>`:""}
+          "Character sheet… (fill in or paste)"}</button><button type="button" data-act="pcinv">Items and coins…</button>`:""}
         ${c.kind==="pc"?`<button type="button" data-act="dsask">${c.down?"Ask for a death save":
           "0 HP + ask for a death save"} ${K("S")}</button><button type="button" data-act="timer">${state.timer&&state.timer.cid===c.id?"Stop the hourglass":
           "Hourglass"} ${K("T")}</button><button type="button" data-act="insp">${c.insp?"Remove":"Give"} Heroic Inspiration ${K("I")}</button>`
@@ -12514,7 +12555,7 @@ function partySheet(){
   if(partyTab==="inv"){
     $(
       "#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet partysheet pinv" role="dialog" aria-modal="true" aria-label="Party"><div class="ihead"><h2>Party</h2>${
-      tabs}<span class="sp"></span><button class="btn primary" type="button" data-act="dinv" data-op="givenew">Give an item…</button></div>
+      tabs}<span class="sp"></span><button class="btn primary" type="button" data-act="dinv" data-op="givenew">Give an item…</button><button class="icon-btn" type="button" data-act="close" aria-label="Close">${I.x}</button></div>
       <p class="psub">Coins and items each player carries. They change them on their phones; only you see everyone's.</p>
       ${invPartyHtml()}<div style="display:flex;justify-content:flex-end"><button class="btn" type="button" data-act="close">Close</button></div></div></div>`;
     const n=$("#dShareN"),k=$("#dShareK"),pv=()=>{dShare.n=n.value;dShare.k=k.value;const N=sorted().filter(c=>c.kind==="pc").length,v=parseInt(dShare.n,10)||0,
@@ -12525,14 +12566,14 @@ function partySheet(){
     return}
   const cell=(c,k)=>{const v=c.pst&&c.pst[k];return v?`<td class="${dc&&k!=="ac"&&k!=="dc"?(v>=dc?"ok":"no"):""}">${v}</td>`:`<td class="psub">–</td>`};
   $(
-    "#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet partysheet" role="dialog" aria-modal="true" aria-label="Party"><div class="ihead"><h2>Party numbers</h2>${
-    tabs}</div>
+    "#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet partysheet" role="dialog" aria-modal="true" aria-label="Party"><div class="ihead"><h2>Party</h2>${
+    tabs}<span class="sp"></span><button class="icon-btn" type="button" data-act="close" aria-label="Close">${I.x}</button></div>
     <p class="psub">Each player sends these from their phone (Resources → Set up from my class → Your numbers for the DM). Only you see this page.</p>
     <label class="rangerow">Passive check DC <input class="field" id="partyDC" type="number" min="0" max="40" value="${dc||
       ""}" style="width:5em" aria-label="Passive check DC"> <small class="psub">type a DC: who notices turns green</small></label>
     <table class="partyt"><thead><tr><th>Character</th><th>AC</th><th>Perception</th><th>Insight</th><th>Investigation</th><th>Spell DC</th><th></th></tr></thead>
     <tbody>${pcs.map(c=>`<tr><td><b>${esc(c.name)}</b></td>${cell(c,"ac")}${cell(c,"pp")}${cell(c,"pi")}${cell(c,"pv")}${cell(c,"dc")}<td class="psub">${c.pst?
-      agoTxt(c.pst.at/1000):"not sent"}</td></tr>`).join("")}</tbody></table>
+      c.pst.at>1e12?agoTxt(c.pst.at/1000):"from the sheet":"not sent"}</td></tr>`).join("")}</tbody></table>
     <div style="display:flex;justify-content:flex-end"><button class="btn" type="button" data-act="close">Close</button></div></div></div>`;
   const i=$("#partyDC");if(i)i.addEventListener("input",()=>{partyDC=i.value;const pos=i.selectionStart;partySheet();const j=$("#partyDC");if(j){j.focus();
     try{j.setSelectionRange(pos,pos)}catch(e){}}})}
@@ -12593,7 +12634,8 @@ function qrSvg(text,cls){
 /* ---- DM devices: run the server on one computer, be the DM from another (paired once) ---- */
 let dmDev=null,dmPair=null;
 async function dmDevLoad(){try{const r=await fetch("/dm-devices",{cache:"no-store"});dmDev=r.ok?await r.json():null}catch(e){dmDev=null}}
-const agoTxt=t=>{if(!t)return "never";const s=Date.now()/1000-t;return s<90?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":
+const agoTxt=t=>{if(!t)return "never";if(t<1e9)return "some time ago";   // not a time (an old version number)
+  const s=Date.now()/1000-t;return s<90?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":
   Math.round(s/86400)+" days ago"};
 function dmDevSheet(){
   const d=dmDev,host=d&&d.host,L=d?d.list:[];
@@ -12652,7 +12694,8 @@ function devPill(){const jp=$("#joinPill");if(!jp)return;
   const pcs=devPcs(),on=pcs.filter(c=>{const a=phoneAgo(c);return a!=null&&a<8}).length;
   jp.innerHTML=`<i class="jd${tabletOn()?" on":""}"></i><span>Tablet</span>${pcs.length?
     `<i class="jd${on===pcs.length?" on":on?" some":""}"></i><span>${on}/${pcs.length} phones</span>`:""}`;
-  jp.setAttribute("aria-label",`Devices: tablet ${tabletOn()?"connected":"not connected"}${pcs.length?`, ${on} of ${pcs.length} phones connected`:""}`)}
+  const say=`Tablet ${tabletOn()?"connected":"not connected"}${pcs.length?`, ${on} of ${pcs.length} phones connected`:""}`;   // what the dots mean
+  jp.setAttribute("aria-label","Devices: "+say.charAt(0).toLowerCase()+say.slice(1));jp.title=`${say} (green: connected, red: not). Click for the addresses and the QR code`}
 const devBase=()=>String(chosenUrl()||"").replace(/\/players$/,"");
 const devAgo=a=>a==null?"not connected yet":a<8?"connected":a<90?`last seen ${Math.round(a)} s ago`:a<5400?`last seen ${Math.round(a/60)} min ago`:
   `last seen ${Math.round(a/3600)} h ago`;
@@ -12889,13 +12932,18 @@ function invApply(a,c,note){
         note(`${c.name} takes ${x.n} from the loot`);
       return}
   }}
+/* everyone who carries things: the characters in the fight, then saved players who aren't in it, so loot can reach them between fights */
+function invPcs(){const f=sorted().filter(c=>c.kind==="pc"),have=new Set(f.map(c=>invK(c.name)));
+  return f.concat((state.party||[]).filter(p=>p&&p.name&&!have.has(invK(p.name))).map(p=>({id:"party:"+invK(p.name),name:p.name,cls:p.cls||"",
+    kind:"pc",out:true})))}
+const invPc=id=>{const c=byId(id);return c?(c.kind==="pc"?c:null):invPcs().find(x=>x.id===id)||null};
 /* the DM gives an item: to players (each gets one, with a note on the phone), or to the party's loot */
 function dmGive(targets,base,o){
   const names=[];let n=0;
   targets.forEach(tg=>{const x=itemNorm(Object.assign({},base,{q:o.q}));if(!x)return;delete x.unk;delete x.un;delete x.ud;x.id=uid();
     if(o.unk){x.unk=true;x.un=String(o.un||"").trim().slice(0,60)||"Unknown item";const ud=String(o.ud||"").trim().slice(0,400);if(ud)x.ud=ud}
     if(tg==="loot"){lootGet().it.push(x);names.push("the party's loot");n++;return}
-    const c=byId(tg);if(!c||c.kind!=="pc")return;x.from="the DM";x.got=Date.now();const e=invGet(c.name);e.it.push(x);invBump(e);names.push(c.name);n++});
+    const c=invPc(tg);if(!c)return;x.from="the DM";x.got=Date.now();const e=invGet(c.name);e.it.push(x);invBump(e);names.push(c.name);n++});
   if(!n)return false;
   const pcs=names.filter(x=>x!=="the party's loot"),shown=o.unk?String(o.un||"").trim()||"Unknown item":String(base.n);
   if(o.tv&&pcs.length)state.itemFx={id:uid(),at:Date.now(),who:pcs.join(", "),n:shown};
@@ -12905,7 +12953,7 @@ function dmGive(targets,base,o){
 /* ---------- Party → Gold and items ---------- */
 let partyTab="num",dShare={n:"",k:"gp"},dCoinEd=null,dItemMenu=null;
 function invPartyHtml(){
-  const pcs=sorted().filter(c=>c.kind==="pc"),L=lootGet(),N=pcs.length,n=parseInt(dShare.n,10)||0,each=N?Math.floor(n/N):0,rest=N?n-each*N:0;
+  const pcs=invPcs(),L=lootGet(),N=pcs.length,n=parseInt(dShare.n,10)||0,each=N?Math.floor(n/N):0,rest=N?n-each*N:0;
   const chip=(owner,x)=>`<button type="button" class="ichip${x.unk?" unk":x.r||x.ch||x.att?" mag":
     ""}" data-act="dinv" data-op="menu" data-n="${esc(owner)}" data-id="${
     esc(x.id)}" aria-expanded="${!!(dItemMenu&&dItemMenu.id===x.id)}" title="${esc(x.unk?`Shown to the player as “${x.un||"Unknown item"}”`:
@@ -12933,12 +12981,13 @@ function invPartyHtml(){
     dShare.k===k?" selected":""}>${l} (${k})</option>`).join("")}</select><span id="dSharePrev" class="psub">${N?`between all ${N}${n?
       `: <b>${each} ${dShare.k} each</b>${
     rest?`, ${rest} ${dShare.k} go to the party's loot`:""}`:""}`:
-      "Add the characters to the fight first"}</span><span class="sp"></span><button type="button" class="btn" data-act="dinv" data-op="share"${
+      "Add the players first (Prep → Players)"}</span><span class="sp"></span><button type="button" class="btn" data-act="dinv" data-op="share"${
     N?"":" disabled"}>Share</button></div>
     ${N?`<table class="partyt invt"><thead><tr><th>Character</th><th>Coins</th><th>Attuned</th><th>Items</th><th></th></tr></thead><tbody>${pcs.map(c=>{
       const e=invPeek(c.name),
       its=e&&Array.isArray(e.it)?e.it:[];
-      return `<tr><td><b>${esc(c.name)}</b>${LABEL[c.cls]?`<small class="psub"> ${LABEL[c.cls]}</small>`:""}</td><td class="icoins">${esc(coinTxt(e&&
+      return `<tr><td><b>${esc(c.name)}</b>${LABEL[c.cls]?`<small class="psub"> ${LABEL[c.cls]}</small>`:""}${c.out?
+        `<small class="psub"> · not in this fight</small>`:""}</td><td class="icoins">${esc(coinTxt(e&&
         e.c))}</td><td>${
         its.filter(x=>x.at).length} / 3</td><td><div class="ichips">${its.map(x=>chip(c.name,x)).join("")||
           `<span class="psub">nothing yet</span>`}</div>${menu(c.name,
@@ -12952,7 +13001,7 @@ function invPartyHtml(){
         x)).join("")||`<span class="psub">empty</span>`}</div>${menu("__loot",
           L.it)}</td><td class="iact"><button type="button" class="btn sm" data-act="dinv" data-op="givenew" data-to="loot">Add…</button></td></tr>
       </tbody></table>`:""}`}
-function invShare(src){const pcs=sorted().filter(c=>c.kind==="pc");if(!pcs.length)return;const L=lootGet(),got={};
+function invShare(src){const pcs=invPcs();if(!pcs.length)return;const L=lootGet(),got={};
   if(src==="loot"){COINS.forEach(([k])=>{const n=L.c[k],each=Math.floor(n/pcs.length);if(!each)return;got[k]=each;L.c[k]=n-each*pcs.length})}
   else{const n=Math.max(0,Math.min(999999,parseInt(dShare.n,10)||0)),k=COIN_CP[dShare.k]?dShare.k:"gp";if(!n){toast("Type how many first");return}
     const each=Math.floor(n/pcs.length);if(!each){toast(`Not enough for one ${k} each: nothing was shared`);return}L.c[k]+=n-each*pcs.length;got[k]=each}
@@ -12980,7 +13029,7 @@ function dinvAct(t){
       dItemMenu=null;commit();partySheet();break}
     case "toloot":{const x=find();if(!x)break;const e=invGet(nm);e.it=e.it.filter(y=>y!==x);delete x.eq;delete x.at;delete x.got;delete x.rv;x.from="";
       lootGet().it.push(x);invBump(e);dItemMenu=null;commit();partySheet();break}
-    case "lootto":{const L=lootGet(),x=L.it.find(y=>y.id===t.dataset.id),c=byId(t.dataset.to);if(!x||!c)break;L.it=L.it.filter(y=>y!==x);x.from="the DM";
+    case "lootto":{const L=lootGet(),x=L.it.find(y=>y.id===t.dataset.id),c=invPc(t.dataset.to);if(!x||!c)break;L.it=L.it.filter(y=>y!==x);x.from="the DM";
       x.got=Date.now();const e=invGet(c.name);e.it.push(x);invBump(e);dItemMenu=null;commit();toast(`${x.n} → ${c.name}`);partySheet();break}
     case "givenew": itemSheet({to:t.dataset.to,back:"party"});break;
     default: itemAct(t);
@@ -13021,18 +13070,18 @@ function itemListPaint(){const el=$("#dItemList");if(!el||!dI)return;if(!itemRow
       ""}" data-act="dinv" data-op="sel" data-i="${i}"><b>${esc(r[0])}</b><small>${esc(
       itemRowLine(r)||"Item")}${r[6]!=="off"?" · homebrew":""}</small></button>`).join("")
     +(!itemRows?`<p class="psub">Loading the items…</p>`:!lib.length&&!rows.length?`<p class="psub">Nothing with that name. Make your own instead.</p>`:"")}
-function itemTargetsHtml(){const pcs=sorted().filter(c=>c.kind==="pc"&&!c.hidden);
+function itemTargetsHtml(){const pcs=invPcs().filter(c=>!c.hidden);
   return `<div class="irow"><span class="ilbl">Give to</span>${pcs.map(c=>
     `<button type="button" class="btn sm itog" data-act="dinv" data-op="to" data-to="${esc(
     c.id)}" aria-pressed="${dI.to.has(c.id)}">${esc(c.name)}</button>`).join(
       "")}<button type="button" class="btn sm itog" data-act="dinv" data-op="to" data-to="loot" aria-pressed="${
-    dI.to.has("loot")}">The party's loot</button>${pcs.length?"":`<span class="psub">No characters in the fight yet</span>`}</div>
+    dI.to.has("loot")}">The party's loot</button>${pcs.length?"":`<span class="psub">No players yet: add them in Prep → Players</span>`}</div>
     <div class="irow"><span class="ilbl">How many</span><button type="button" class="btn sm" data-act="dinv" data-op="qty" data-d="-1" aria-label="One less"${dI.qty<=1?
       " disabled":""}>−</button><b>${
         dI.qty}</b><button type="button" class="btn sm" data-act="dinv" data-op="qty" data-d="1" aria-label="One more">+</button></div>
     <label class="chk"><input type="checkbox" id="dItemTv"${dI.tv?" checked":""}> Show it on the tablet and the TV: “${esc([...dI.to].filter(x=>x!==
       "loot").map(id=>
-      (byId(id)||{}).name).filter(Boolean).join(", ")||"Someone")} finds ${esc(dI.unk?dI.un.trim()||"Unknown item":(dI.tab==="make"?dI.make.n:dI.it&&dI.it.n)||
+      (invPc(id)||{}).name).filter(Boolean).join(", ")||"Someone")} finds ${esc(dI.unk?dI.un.trim()||"Unknown item":(dI.tab==="make"?dI.make.n:dI.it&&dI.it.n)||
         "…")}”</label>
     <label class="chk"><input type="checkbox" id="dItemUnk"${dI.unk?" checked":
       ""}> Unidentified: the player sees only this until you reveal it (Party → Gold and items)</label>
@@ -13097,7 +13146,7 @@ function itemSheetPaint(){if(!dI)return;const m=dI.make;
   $("#overlay").innerHTML=`<div class="scrim" data-act="close"><div class="sheet itemsheet" role="dialog" aria-modal="true" aria-label="Give an item">
     <div class="ihead"><h2>Give an item</h2><div class="seg2" role="group" aria-label="Where the item comes from"><button type="button" data-act="dinv" data-op="tab2" data-v="list" aria-pressed="${
       dI.tab==="list"}">From the list</button><button type="button" data-act="dinv" data-op="tab2" data-v="make" aria-pressed="${dI.tab===
-        "make"}">Make your own…</button></div></div>
+        "make"}">Make your own…</button></div><span class="sp"></span><button class="icon-btn" type="button" data-act="close" aria-label="Close">${I.x}</button></div>
     <div class="ibody"><div class="ileft">${left}</div><div class="iright" id="dItemRight">${itemRightHtml()}</div></div>
     <div class="ifoot">${dI.back==="party"?`<button class="btn" type="button" data-act="dinv" data-op="backparty">Back to Party</button>`:
       `<button class="btn" type="button" data-act="close">Cancel</button>`}<span class="sp"></span>${foot}</div></div></div>`;
@@ -13701,6 +13750,7 @@ document.addEventListener("click",e=>{
     case "complvl": compD.lvl=Math.max(1,Math.min(9,compD.lvl+Number(t.dataset.d)));compSheet();break;
     case "compadd": compAdd();break;
     case "party": partySheet();break;
+    case "pcinv": partyTab="inv";partySheet();break;   // from a player's ⋯ menu
     case "dinv": dinvAct(t);break;
     case "revpvagain": revealPreview.play&&revealPreview.play();break;
     case "revpvgo":{const c2=byId(t.dataset.id);closeSheet();if(c2){c2.hidden=false;commit();toast(`${c2.name} revealed`)}break}
@@ -14433,10 +14483,10 @@ if(MODE==="player"){
     if(armed){clearTimeout(armed);armed=null;b.classList.remove("armed");b.textContent="Clear all";state.list=[];state.ended=null;state.lair=false;
       state.effects=[];state.call=null;state.timer=null;state.turn=null;footMenu(false);commit();return}
     b.classList.add("armed");b.textContent="Sure? Click again";armed=setTimeout(()=>{armed=null;b.classList.remove("armed");b.textContent="Clear all"},3500)});
-  if(!served){$("#fileNote").hidden=false;setSync("off","Not started through the server");$("#preview").hidden=true;snap=JSON.stringify(state)}
+  if(!served){$("#fileNote").hidden=false;setSync("off","Not started through the server");$("#preview").hidden=true;snap=JSON.stringify(state);snapOwn=ownOf(state)}
   else{
     (async()=>{try{const r=await fetch("/state",{cache:"no-store"});const d=await r.json();if(d&&Array.isArray(d.list)){state=norm(d);
-      render()}}catch(e){setSync("err","Server not responding")}lastListLen=state.list.length;snap=JSON.stringify(state)})();
+      render()}}catch(e){setSync("err","Server not responding")}lastListLen=state.list.length;snap=JSON.stringify(state);snapOwn=ownOf(state)})();
     if(ls.get("updAuto",false))setTimeout(()=>updCheck(false).then(u=>{  // Settings → Updates → "check when Roundkeeper starts"
       if(u&&u.newer)toast(`Roundkeeper ${u.latest} is out: Settings and files → Updates`)}),4000);
     const info=async()=>{
@@ -14454,12 +14504,12 @@ if(MODE==="player"){
     info();setInterval(info,2000);
     // changes players send from their phones (initiative, conditions, death saves)
     const acts=async()=>{
-      try{const r=await fetch("/player-actions",{cache:"no-store"});const list=await r.json();const notes=[];let quiet=false;
+      try{const r=await fetch("/player-actions",{cache:"no-store"});const list=await r.json();const notes=[],invNotes=[];let quiet=false;
         (Array.isArray(list)?list:[]).forEach(a=>{const c=byId(a.id);if(!c)return;
           if(a.action==="chp"){if(c.owner&&c.hpMax!=null){hpDo(c,a.kind,a.n,"from the phone");
             notes.push([`${c.name}: ${a.kind==="dmg"?"−":a.kind==="heal"?"+":"temp "}${a.n}`,null])}return}
           if(c.kind!=="pc")return;const cn=x=>x.n||x;const L=(text,inv)=>notes.push([text,inv?Object.assign({cid:c.id},inv):null]);
-          if(INV_ACTS.has(a.action)){invApply(a,c,t=>notes.push([t,null]));quiet=true;return}   // items and coins
+          if(INV_ACTS.has(a.action)){invApply(a,c,t=>invNotes.push(t));quiet=true;return}   // items and coins: the player's own, so not a step for your Undo
           if(a.nat)natAdd(c.id,a.nat);
           if(a.action==="init"){const prev=c.init;c.init=a.value;freshIds.add(c.id);L(`${c.name}: initiative ${a.value}`,{t:"init",prev})}
           else if(a.action==="cond"){const has=c.conds.some(x=>cn(x)===a.cond);
@@ -14525,6 +14575,7 @@ if(MODE==="player"){
             L(`${c.name}: − ✦ ${ef.name}`,{t:"effrm",ef:JSON.parse(JSON.stringify(ef))})}}
         });
         if(!notes.length&&quiet)finish();   // HP and stats from phones: saved and shown, nothing to undo
+        if(invNotes.length){invNotes.forEach(t=>logPush(t,null));if(!notes.length)renderLog()}
         if(notes.length){commit();notes.forEach(([t,v])=>logPush(t,v));renderLog();
           const pn=document.querySelector('.panel[data-k="log"]');if(pn){pn.classList.remove("ping");void pn.offsetWidth;pn.classList.add("ping")}}
       }catch(e){}

@@ -246,6 +246,15 @@ function turnTiles(){
       ic("next")}</button><span class="turnmore"><button class="icon-btn" type="button" data-act="turnmenu" aria-haspopup="menu" aria-expanded="${
       turnMenuOn}" aria-label="Turn options" title="Turn options: stop tracking turns">${DOTS}</button>${turnMenuOn?
       `<span class="rmenu turnmenu" role="menu"><button type="button" data-act="tend" role="menuitem">Stop tracking turns</button></span>`:""}</span>`}
+/* the row's ⋯ menu stays inside the order: it opens upwards when there's more room above the row, and scrolls when it's taller than the room */
+function rmenuPlace(){
+  const m=document.querySelector("#roster .row>.rmenu"),R=$("#roster");if(!m||!R)return;
+  m.classList.remove("up");m.style.maxHeight="";m.parentElement.scrollIntoView({block:"nearest"});
+  const box=R.getBoundingClientRect(),row=m.parentElement.getBoundingClientRect(),lo=Math.min(box.bottom,innerHeight),hi=Math.max(box.top,0);
+  const below=lo-row.bottom,above=row.top-hi;
+  if(m.getBoundingClientRect().bottom>lo-4&&above>below)m.classList.add("up");
+  const room=Math.floor((m.classList.contains("up")?above:below)-6);if(m.offsetHeight>room)m.style.maxHeight=Math.max(160,room)+"px";
+}
 function renderDM(){
   const ae=document.activeElement;
   if(ae&&$("#roster").contains(ae)&&ae.tagName==="INPUT"){pendingRender=true;return}
@@ -257,12 +266,13 @@ function renderDM(){
        `<b style="background:${c}"></b>`).join("")}</i>`;
      ab.title=`Atmosphere on the tablet and TV, now ${now}`;ab.setAttribute("aria-label",`Atmosphere, now ${now}`)}}
   {const tb=$("#tvBtn");if(tb){const m=(TV_MODES.find(x=>x[0]===((state.tv||{}).mode||"auto"))||["",""])[1];
-    tb.innerHTML=`<i class="jd"></i>TV${state.tvSeen&&m?` <small>· ${esc(m)}</small>`:""}`}}
+    tb.innerHTML=`<i class="jd"></i>TV${state.tvSeen&&m?` <small>· ${esc(m)}</small>`:""}`;
+    tb.title=`What the TV shows${state.tvSeen?` (connected, now ${m})`:" (no TV connected: grey dot)"}`}}
   $("#lairBtn").setAttribute("aria-pressed",String(!!state.lair));
   {const tp=$("#tcardPill");if(tp){tp.hidden=!state.tcard;if(state.tcard)tp.innerHTML=`On the table: <b>${esc(state.tcard.name||"card")}</b> ${I.x}`;
     tp.title="Take the card off the tablet"}}
   $("#peBtn").setAttribute("aria-pressed",String(canEdit()));
-  requestAnimationFrame(()=>{if(hpPopId)hpPopSync();mtRender();concAskRender()});
+  requestAnimationFrame(()=>{if(hpPopId)hpPopSync();mtRender();concAskRender();rmenuPlace()});
   {const eb=$("#endBtn");eb.textContent=state.ended?"New combat":"End combat";eb.classList.toggle("primary",!!state.ended);
     eb.title=state.ended?"Start the next fight: keeps the party, everyone rolls initiative":"End this fight: the end screen and the Recap"}
   $("#endedNote").hidden=!state.ended;
@@ -351,7 +361,7 @@ function renderDM(){
         ${c.kind==="pc"&&(c.conds||[]).some(x=>(x.n||x)==="Concentrating")?
           `<button type="button" data-act="pcconc" data-id="${esc(c.id)}">Concentration save… <kbd>O</kbd></button>`:""}
         ${c.kind==="pc"?`<button type="button" data-act="dmsheet">${(state.sheets||{})[c.name.toLowerCase()]?"Character sheet…":
-          "Character sheet… (fill in or paste)"}</button>`:""}
+          "Character sheet… (fill in or paste)"}</button><button type="button" data-act="pcinv">Items and coins…</button>`:""}
         ${c.kind==="pc"?`<button type="button" data-act="dsask">${c.down?"Ask for a death save":
           "0 HP + ask for a death save"} ${K("S")}</button><button type="button" data-act="timer">${state.timer&&state.timer.cid===c.id?"Stop the hourglass":
           "Hourglass"} ${K("T")}</button><button type="button" data-act="insp">${c.insp?"Remove":"Give"} Heroic Inspiration ${K("I")}</button>`
