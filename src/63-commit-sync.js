@@ -170,6 +170,7 @@ async function push(){
 let toastT=null;
 let toastUndoFn=null;
 function toast(msg,ms){const t=$("#toast");if(!t)return;toastUndoFn=null;t.classList.remove("wact");t.textContent=msg;t.hidden=false;clearTimeout(toastT);
+  {const bar=MODE==="dm"&&$(".dmtools"),r=bar&&bar.getBoundingClientRect();t.style.top=r&&r.height?Math.round(r.bottom+6)+"px":""}   // under the DM's tool bar, not over it
   toastT=setTimeout(()=>t.hidden=true,ms||2600)}
 function toastUndo(msg,fn,ms){const t=$("#toast");if(!t)return;toast(msg,ms||7000);toastUndoFn=fn;t.classList.add("wact");
   t.insertAdjacentHTML("beforeend",`<button type="button" class="tundo" data-act="toastundo">Undo</button>`)}

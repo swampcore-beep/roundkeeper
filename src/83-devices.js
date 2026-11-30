@@ -80,7 +80,8 @@ function devPill(){const jp=$("#joinPill");if(!jp)return;
   const pcs=devPcs(),on=pcs.filter(c=>{const a=phoneAgo(c);return a!=null&&a<8}).length;
   jp.innerHTML=`<i class="jd${tabletOn()?" on":""}"></i><span>Tablet</span>${pcs.length?
     `<i class="jd${on===pcs.length?" on":on?" some":""}"></i><span>${on}/${pcs.length} phones</span>`:""}`;
-  jp.setAttribute("aria-label",`Devices: tablet ${tabletOn()?"connected":"not connected"}${pcs.length?`, ${on} of ${pcs.length} phones connected`:""}`)}
+  const say=`Tablet ${tabletOn()?"connected":"not connected"}${pcs.length?`, ${on} of ${pcs.length} phones connected`:""}`;   // what the dots mean
+  jp.setAttribute("aria-label","Devices: "+say.charAt(0).toLowerCase()+say.slice(1));jp.title=`${say} (green: connected, red: not). Click for the addresses and the QR code`}
 const devBase=()=>String(chosenUrl()||"").replace(/\/players$/,"");
 const devAgo=a=>a==null?"not connected yet":a<8?"connected":a<90?`last seen ${Math.round(a)} s ago`:a<5400?`last seen ${Math.round(a/60)} min ago`:
   `last seen ${Math.round(a/3600)} h ago`;

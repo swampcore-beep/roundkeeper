@@ -3122,6 +3122,10 @@ html:root[data-dmlook=tool] .colhead span:first-child{text-align:center}
 html:root[data-dmlook=tool] .colhead span:nth-child(5){text-align:center}
 html:root[data-dmlook=tool] .colhead span:last-child{text-align:right}
 html:root[data-dmlook=tool] #roster.roster{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding:0 2px 8px 0}
+html:root[data-dmlook=tool] #roster .row>.rmenu{overflow:auto;overscroll-behavior:contain}
+html:root[data-dmlook=tool] #roster .row>.rmenu.up{top:auto;bottom:calc(100% - 6px)}
+/* rows keep the height of what is in them and the order scrolls; auto rows would shrink to min-height and clip badges on short laptops */
+html:root[data-dmlook=tool] #roster.roster{grid-auto-rows:max-content}
 html:root[data-dmlook=tool] #roster:has(.empty){overflow:visible}
 html:root[data-dmlook=tool]:has(#mtBar) #roster.roster,html:root[data-dmlook=tool]:has(#concAsk) #roster.roster{padding-bottom:180px}
 html:root[data-dmlook=tool] #roster .row{grid-template-columns:var(--cols);gap:4px 10px;min-height:56px;padding:6px 12px 6px 8px;border-radius:8px}
@@ -3263,7 +3267,8 @@ html:root[data-dmlook=tool] .btn:disabled,html:root[data-dmlook=tool] .btn.prima
   html:root[data-dmlook=tool] #roster .who{grid-template-columns:32px minmax(0,1fr)}
   html:root[data-dmlook=tool] .ttile,html:root[data-dmlook=tool] .tnav{min-height:48px;height:48px}
   html:root[data-dmlook=tool] main.dmgrid{grid-template-columns:minmax(0,1fr) 340px}}
-@media (max-width:1500px){html:root[data-dmlook=tool]{--cols:44px minmax(200px,260px) minmax(0,1fr) 120px 88px 168px}
+/* Conditions keep at least 124 px, so with the statblock open on a 1280 px laptop they don't run under the HP */
+@media (max-width:1500px){html:root[data-dmlook=tool]{--cols:44px minmax(150px,260px) minmax(124px,1fr) 120px 88px 168px}
   html:root[data-dmlook=tool] #roster .hexw,html:root[data-dmlook=tool] #roster .row.k-lair .lair-init{width:44px}}
 
 /* the roll call: who hasn't answered says "waiting" with a clock, not "…"; Send never greys out, it says what's missing */
@@ -3762,7 +3767,9 @@ html:root[data-dmlook=tool] #dm>.bar #setBtn svg{fill:none}
 /* rows that must not spill out of the panel */
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm){display:flex;flex-wrap:nowrap;gap:8px;min-width:0;width:100%;align-items:center}
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm) .field{flex:1 1 0;min-width:0;width:auto}
-html:root[data-dmlook=tool] #side #partyForm #pCls{flex:0 0 96px}
+html:root[data-dmlook=tool] #side :is(#partyForm,#encForm){flex-wrap:wrap}
+html:root[data-dmlook=tool] #side :is(#partyForm #pName,#encForm #eName){flex:1 0 100%}   /* a whole line, so the placeholder isn't cut */
+html:root[data-dmlook=tool] #side #partyForm #pCls{flex:1 1 0}
 html:root[data-dmlook=tool] #side #partyForm .ac{flex:0 0 56px}
 html:root[data-dmlook=tool] #side :is(#fieldForm,#partyForm,#encForm) .btn{flex:none}
 .setsheet .setopt{align-items:flex-start}.setsheet .setopt input[type=checkbox]{margin-top:2px}
@@ -3997,7 +4004,7 @@ html:root[data-dmlook=tool] .deffsheet .derow .field{width:auto;flex:none}
         <label><input type="checkbox" id="fBoss"> Boss</label>
         <span>Several of the same get letters A, B, C.</span>
       </div>
-      <div class="quick"><label for="qAdd" class="vh">Quick add</label><input class="field" id="qAdd" placeholder="Quick add: Goblin 14 hp7, Orc x2 12" autocomplete="off"><button type="button" class="btn qhelp" data-act="qhelp" aria-expanded="false" aria-controls="qHint" title="How quick add works" aria-label="How quick add works">?</button><button type="button" class="btn" data-act="qadd">Add</button>
+      <div class="quick"><label for="qAdd" class="vh">Quick add</label><input class="field" id="qAdd" placeholder="Quick add: Orc 12 x2" title="Quick add: name, initiative, then optional x3, ac15, hp45. For example Goblin 14 hp7, or Orc x2 12" autocomplete="off"><button type="button" class="btn qhelp" data-act="qhelp" aria-expanded="false" aria-controls="qHint" title="How quick add works" aria-label="How quick add works">?</button><button type="button" class="btn" data-act="qadd">Add</button>
         <button type="button" class="btn sbbtn" data-act="sbopen" title="Search the SRD and your data files, or drop a statblock .md, or paste one (Ctrl+V)">Add monsters… <small style="font-weight:500;color:var(--muted)">search, library, .md file or paste</small></button>
         <span class="qhint" id="qHint">name, initiative, then optional <b>x3</b> (count), <b>ac15</b>, <b>hp45</b>, <b>h</b> (hidden), <b>boss</b>, <b>ally</b>. Player names just get their initiative.</span></div>
     </form>
@@ -6962,6 +6969,7 @@ async function push(){
 let toastT=null;
 let toastUndoFn=null;
 function toast(msg,ms){const t=$("#toast");if(!t)return;toastUndoFn=null;t.classList.remove("wact");t.textContent=msg;t.hidden=false;clearTimeout(toastT);
+  {const bar=MODE==="dm"&&$(".dmtools"),r=bar&&bar.getBoundingClientRect();t.style.top=r&&r.height?Math.round(r.bottom+6)+"px":""}   // under the DM's tool bar, not over it
   toastT=setTimeout(()=>t.hidden=true,ms||2600)}
 function toastUndo(msg,fn,ms){const t=$("#toast");if(!t)return;toast(msg,ms||7000);toastUndoFn=fn;t.classList.add("wact");
   t.insertAdjacentHTML("beforeend",`<button type="button" class="tundo" data-act="toastundo">Undo</button>`)}
@@ -7476,6 +7484,15 @@ function turnTiles(){
       ic("next")}</button><span class="turnmore"><button class="icon-btn" type="button" data-act="turnmenu" aria-haspopup="menu" aria-expanded="${
       turnMenuOn}" aria-label="Turn options" title="Turn options: stop tracking turns">${DOTS}</button>${turnMenuOn?
       `<span class="rmenu turnmenu" role="menu"><button type="button" data-act="tend" role="menuitem">Stop tracking turns</button></span>`:""}</span>`}
+/* the row's ⋯ menu stays inside the order: it opens upwards when there's more room above the row, and scrolls when it's taller than the room */
+function rmenuPlace(){
+  const m=document.querySelector("#roster .row>.rmenu"),R=$("#roster");if(!m||!R)return;
+  m.classList.remove("up");m.style.maxHeight="";m.parentElement.scrollIntoView({block:"nearest"});
+  const box=R.getBoundingClientRect(),row=m.parentElement.getBoundingClientRect(),lo=Math.min(box.bottom,innerHeight),hi=Math.max(box.top,0);
+  const below=lo-row.bottom,above=row.top-hi;
+  if(m.getBoundingClientRect().bottom>lo-4&&above>below)m.classList.add("up");
+  const room=Math.floor((m.classList.contains("up")?above:below)-6);if(m.offsetHeight>room)m.style.maxHeight=Math.max(160,room)+"px";
+}
 function renderDM(){
   const ae=document.activeElement;
   if(ae&&$("#roster").contains(ae)&&ae.tagName==="INPUT"){pendingRender=true;return}
@@ -7487,12 +7504,13 @@ function renderDM(){
        `<b style="background:${c}"></b>`).join("")}</i>`;
      ab.title=`Atmosphere on the tablet and TV, now ${now}`;ab.setAttribute("aria-label",`Atmosphere, now ${now}`)}}
   {const tb=$("#tvBtn");if(tb){const m=(TV_MODES.find(x=>x[0]===((state.tv||{}).mode||"auto"))||["",""])[1];
-    tb.innerHTML=`<i class="jd"></i>TV${state.tvSeen&&m?` <small>· ${esc(m)}</small>`:""}`}}
+    tb.innerHTML=`<i class="jd"></i>TV${state.tvSeen&&m?` <small>· ${esc(m)}</small>`:""}`;
+    tb.title=`What the TV shows${state.tvSeen?` (connected, now ${m})`:" (no TV connected: grey dot)"}`}}
   $("#lairBtn").setAttribute("aria-pressed",String(!!state.lair));
   {const tp=$("#tcardPill");if(tp){tp.hidden=!state.tcard;if(state.tcard)tp.innerHTML=`On the table: <b>${esc(state.tcard.name||"card")}</b> ${I.x}`;
     tp.title="Take the card off the tablet"}}
   $("#peBtn").setAttribute("aria-pressed",String(canEdit()));
-  requestAnimationFrame(()=>{if(hpPopId)hpPopSync();mtRender();concAskRender()});
+  requestAnimationFrame(()=>{if(hpPopId)hpPopSync();mtRender();concAskRender();rmenuPlace()});
   {const eb=$("#endBtn");eb.textContent=state.ended?"New combat":"End combat";eb.classList.toggle("primary",!!state.ended);
     eb.title=state.ended?"Start the next fight: keeps the party, everyone rolls initiative":"End this fight: the end screen and the Recap"}
   $("#endedNote").hidden=!state.ended;
@@ -12666,7 +12684,8 @@ function devPill(){const jp=$("#joinPill");if(!jp)return;
   const pcs=devPcs(),on=pcs.filter(c=>{const a=phoneAgo(c);return a!=null&&a<8}).length;
   jp.innerHTML=`<i class="jd${tabletOn()?" on":""}"></i><span>Tablet</span>${pcs.length?
     `<i class="jd${on===pcs.length?" on":on?" some":""}"></i><span>${on}/${pcs.length} phones</span>`:""}`;
-  jp.setAttribute("aria-label",`Devices: tablet ${tabletOn()?"connected":"not connected"}${pcs.length?`, ${on} of ${pcs.length} phones connected`:""}`)}
+  const say=`Tablet ${tabletOn()?"connected":"not connected"}${pcs.length?`, ${on} of ${pcs.length} phones connected`:""}`;   // what the dots mean
+  jp.setAttribute("aria-label","Devices: "+say.charAt(0).toLowerCase()+say.slice(1));jp.title=`${say} (green: connected, red: not). Click for the addresses and the QR code`}
 const devBase=()=>String(chosenUrl()||"").replace(/\/players$/,"");
 const devAgo=a=>a==null?"not connected yet":a<8?"connected":a<90?`last seen ${Math.round(a)} s ago`:a<5400?`last seen ${Math.round(a/60)} min ago`:
   `last seen ${Math.round(a/3600)} h ago`;
