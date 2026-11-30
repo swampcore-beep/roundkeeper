@@ -56,7 +56,8 @@
 /* the laptop */
 .ihead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ihead h2{margin:0}
 .sheet.itemsheet{width:min(1100px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:12px}
-.sheet.partysheet.pinv{width:min(1240px,96vw)}
+.sheet.partysheet{width:min(1240px,96vw)}   /* both tabs, so the window keeps its size */
+.partysheet .rangerow #partyDC{flex:0 0 5em}
 .itemsheet .ibody{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:18px;min-height:0;flex:1;overflow:hidden}
 .itemsheet .ileft,.itemsheet .iright{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding:2px}
 .itemsheet .ilist{display:flex;flex-direction:column;gap:2px;min-height:120px}

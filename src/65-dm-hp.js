@@ -351,7 +351,7 @@ function renderDM(){
         ${c.kind==="pc"&&(c.conds||[]).some(x=>(x.n||x)==="Concentrating")?
           `<button type="button" data-act="pcconc" data-id="${esc(c.id)}">Concentration save… <kbd>O</kbd></button>`:""}
         ${c.kind==="pc"?`<button type="button" data-act="dmsheet">${(state.sheets||{})[c.name.toLowerCase()]?"Character sheet…":
-          "Character sheet… (fill in or paste)"}</button>`:""}
+          "Character sheet… (fill in or paste)"}</button><button type="button" data-act="pcinv">Items and coins…</button>`:""}
         ${c.kind==="pc"?`<button type="button" data-act="dsask">${c.down?"Ask for a death save":
           "0 HP + ask for a death save"} ${K("S")}</button><button type="button" data-act="timer">${state.timer&&state.timer.cid===c.id?"Stop the hourglass":
           "Hourglass"} ${K("T")}</button><button type="button" data-act="insp">${c.insp?"Remove":"Give"} Heroic Inspiration ${K("I")}</button>`
